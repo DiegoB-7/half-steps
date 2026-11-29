@@ -1,7 +1,7 @@
 ---
 title: "Python for ML: setup"
 weight: 3
-status: planned        # planned | draft | reviewed | mastered
+status: reviewed        # planned | draft | reviewed | mastered
 updated: 2026-11-29
 est_minutes: 60
 pages: "45–49"
