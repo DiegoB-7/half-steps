@@ -1,7 +1,7 @@
 ---
 title: "Types of machine learning"
 weight: 1
-status: planned        # planned | draft | reviewed | mastered
+status: reviewed        # planned | draft | reviewed | mastered
 updated: 2026-11-29
 est_minutes: 90
 pages: "32–39"
