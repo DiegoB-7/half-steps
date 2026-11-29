@@ -22,6 +22,7 @@ status: planned        # planned | draft | reviewed | mastered
 updated: {{ $today }}
 # notebook_page: 1
 # est_minutes: 30     # optional time estimate
+# pages: "15–30"      # optional book page range
 tags: []
 resources: []
 ---

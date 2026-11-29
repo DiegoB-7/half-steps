@@ -84,8 +84,8 @@ Open milestones with a `due` date appear in **Coming up** and drive **Days to ne
 hugo new content journeys/mlops/02-model-serving/04-autoscaling/index.md
 ```
 The weight is taken from the `NN-` prefix. Set `status` to `planned | draft | reviewed | mastered`;
-`reviewed` and `mastered` count as **done**. Optional: `notebook_page`, `tags`, `resources` (ids from
-`data/resources.yaml`). The body is a ` ```mermaid ` block followed by `## Key notes`.
+`reviewed` and `mastered` count as **done**. Optional: `notebook_page`, `est_minutes` (time estimate),
+`pages` (book page range, e.g. `"15–30"`), `tags`, `resources` (ids from `data/resources.yaml`). The body is a ` ```mermaid ` block followed by `## Key notes`.
 
 Drop a photo of the notebook page into the same folder as **`sketch.jpg`** (or `.png`/`.webp`) and a
 **Notebook photo** tab appears next to the diagram.

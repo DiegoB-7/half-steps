@@ -8,3 +8,19 @@
   status: in-progress
   where: "Lesson 1 / 15"
   url: ""
+
+- id: mle-python-book
+  title: Machine Learning Engineering with Python, 2nd ed. (Andrew P. McMahon)
+  type: book
+  journeys: [mle-python]
+  status: queued
+  where: "Ch. 1 / 9"
+  url: ""
+
+- id: mle-python-code
+  title: Machine Learning Engineering with Python — companion code (GitHub)
+  type: docs
+  journeys: [mle-python]
+  status: reference
+  where: ""
+  url: https://github.com/PacktPublishing/Machine-Learning-Engineering-with-Python-Second-Edition

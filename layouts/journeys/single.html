@@ -19,6 +19,7 @@
             <span class="pill">{{ partial "status-dot.html" $status }}<span aria-hidden="true">{{ humanize $status }}</span></span>
             {{ with .Params.updated }}<span>Updated <time datetime="{{ time.AsTime . | time.Format "2006-01-02" }}" data-rel>{{ partial "funcs/date.html" . }}</time></span>{{ end }}
             {{ with .Params.est_minutes }}<span>Est. {{ partial "funcs/duration.html" . }}</span>{{ end }}
+            {{ with .Params.pages }}<span>Book pp. {{ . }}</span>{{ end }}
             {{ with .Params.notebook_page }}<span>Notebook p. {{ . }}</span>{{ end }}
             {{ with .GetTerms "tags" }}<ul class="tags" aria-label="Tags">{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul>{{ end }}
           </div>

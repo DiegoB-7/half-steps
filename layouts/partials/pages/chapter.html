@@ -24,7 +24,7 @@
         <div class="section-head"><h2 id="sections-h" class="h2">Sections</h2></div>
         <ol class="rows meta-list">
           {{- range $i, $p := $c.RegularPages.ByWeight }}
-          <li><a href="{{ $p.RelPermalink }}"><span class="title">{{ partial "status-dot.html" $p.Params.status }}&nbsp; {{ add $i 1 }}. {{ $p.Title }}</span><span class="meta">{{ with $p.Params.est_minutes }}{{ partial "funcs/duration.html" . }} · {{ end }}{{ humanize ($p.Params.status | default "planned") }}</span></a></li>
+          <li><a href="{{ $p.RelPermalink }}"><span class="title">{{ partial "status-dot.html" $p.Params.status }}&nbsp; {{ add $i 1 }}. {{ $p.Title }}</span><span class="meta">{{ with $p.Params.pages }}pp. {{ . }} · {{ end }}{{ with $p.Params.est_minutes }}{{ partial "funcs/duration.html" . }} · {{ end }}{{ humanize ($p.Params.status | default "planned") }}</span></a></li>
           {{- end }}
         </ol>
       </section>
