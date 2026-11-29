@@ -1,7 +1,7 @@
 ---
 title: "Data roles & working as a team"
 weight: 1
-status: planned        # planned | draft | reviewed | mastered
+status: reviewed        # planned | draft | reviewed | mastered
 updated: 2026-11-28
 est_minutes: 60
 pages: "2–9"
