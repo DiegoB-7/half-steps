@@ -1,0 +1,11 @@
+{{ define "main" }}
+<div class="container notfound">
+  <p class="label">Error 404</p>
+  <h1 class="page-title">Page not found</h1>
+  <p class="lede" style="margin-top:14px">This page isn't in any of the books. It may have moved when a chapter was renumbered.</p>
+  <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
+    <a class="btn" href="{{ site.Home.RelPermalink }}">Go home</a>
+    <a class="btn btn--ghost" href="{{ (site.GetPage "/journeys").RelPermalink }}">Browse journeys</a>
+  </p>
+</div>
+{{ end }}

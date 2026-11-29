@@ -1,0 +1,10 @@
+# Resources library. `journeys` and `id` connect a resource to journeys and sections.
+# type:   book | course | textbook | app | docs | video
+# status: queued | in-progress | finished | reference
+- id: hsk1-workbook
+  title: HSK Standard Course 1 · Workbook (HSK标准教程 1 练习册)
+  type: textbook
+  journeys: [hsk1-workbook]
+  status: in-progress
+  where: "Lesson 1 / 15"
+  url: ""

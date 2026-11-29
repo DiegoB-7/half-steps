@@ -1,0 +1,32 @@
+{{ define "main" }}
+{{- $sec := partial "funcs/section-for-log.html" . -}}
+{{- $j := site.GetPage (printf "/journeys/%s" (.Params.journey | default "-")) -}}
+<div class="container container--narrow">
+  <article data-pagefind-body>
+    <header class="page-head">
+      <p class="label"><a href="{{ (site.GetPage "/log").RelPermalink }}">Log</a> · <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Monday, Jan 2, 2006" }}</time></p>
+      <h1 class="page-title">{{ .Title }}</h1>
+      <dl class="facts">
+        {{ with $j }}<div><dt>Journey</dt><dd><a href="{{ .RelPermalink }}">{{ .Title }}</a></dd></div>{{ end }}
+        {{ with $sec }}<div><dt>Section</dt><dd><a href="{{ .RelPermalink }}">{{ .Title }}</a></dd></div>{{ end }}
+        <div><dt>Hours</dt><dd>{{ partial "funcs/hours.html" (.Params.hours | default 0) }} h</dd></div>
+      </dl>
+    </header>
+    <div class="prose">{{ .Content }}</div>
+  </article>
+  {{- $ids := .Params.resources | default slice }}
+  {{- $found := slice }}{{ range hugo.Data.resources }}{{ if in $ids .id }}{{ $found = $found | append . }}{{ end }}{{ end }}
+  {{- with $found }}
+  <section class="stack-section" aria-labelledby="resources-h">
+    <div class="section-head"><h2 id="resources-h" class="h2">Resources</h2></div>
+    <ul class="rows meta-list">
+      {{- range . }}{{ if .url }}<li><a href="{{ .url }}" rel="noopener" target="_blank"><span class="title">{{ .title }}<span class="visually-hidden"> (opens in a new tab)</span></span><span class="meta">{{ humanize .type }} ↗</span></a></li>{{ else }}<li><div><span class="title">{{ .title }}</span><span class="meta">{{ humanize .type }}</span></div></li>{{ end }}{{ end }}
+    </ul>
+  </section>
+  {{- end }}
+  <nav class="pager" aria-label="Older and newer entries">
+    <div>{{ with .NextInSection }}<a href="{{ .RelPermalink }}" rel="prev"><span class="label">← Older</span><span class="title">{{ .Title }}</span></a>{{ end }}</div>
+    <div class="pager__next">{{ with .PrevInSection }}<a href="{{ .RelPermalink }}" rel="next"><span class="label">Newer →</span><span class="title">{{ .Title }}</span></a>{{ end }}</div>
+  </nav>
+</div>
+{{ end }}

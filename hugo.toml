@@ -1,0 +1,48 @@
+# Learning Hub — Hugo config
+# The production baseURL is injected by the GitHub Actions workflow (--baseURL),
+# so this value only matters for local builds.
+baseURL = "https://diegob-7.github.io/half-steps/"
+locale = "en"
+title = "Learning Hub"
+enableRobotsTXT = true
+disableKinds = ["rss"]
+
+[params]
+  description = "My personal learning hub — every journey organized like a book."
+  repoUser = "DiegoB-7"
+  repoName = "half-steps"
+  repoBranch = "main"
+  mermaidVersion = "12.3.0"
+
+[taxonomies]
+  tag = "tags"
+
+[outputs]
+  home = ["html"]
+  section = ["html"]
+  page = ["html"]
+  taxonomy = ["html"]
+  term = ["html"]
+
+# `updated:` in section front matter drives .Lastmod (used by "Due to review").
+[frontmatter]
+  lastmod = ["updated", "lastmod", ":default"]
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = false
+  [markup.goldmark.parser.attribute]
+    block = true
+  [markup.highlight]
+    noClasses = false
+    style = "github"
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+[minify.tdewolff.html]
+  keepWhitespace = false
+
+[build]
+  [build.buildStats]
+    enable = false

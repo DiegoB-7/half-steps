@@ -1,0 +1,2 @@
+{{- /* All log entries, newest first. Use with partialCached. */ -}}
+{{- return (where site.RegularPages "Section" "log").ByDate.Reverse -}}

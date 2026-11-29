@@ -1,0 +1,15 @@
+{{- $entries := slice -}}
+{{- range partialCached "funcs/logs.html" site.Home -}}
+  {{- $entries = $entries | append (dict
+      "date" (.Date.Format "2006-01-02")
+      "hours" (float (.Params.hours | default 0))
+      "journey" .Params.journey
+      "section" .Params.section
+      "title" .Title
+      "url" .RelPermalink) -}}
+{{- end -}}
+{{- $ms := slice -}}
+{{- range partialCached "funcs/milestones.html" site.Home -}}
+  {{- $ms = $ms | append (dict "text" .text "due" .due "journey" .journey "url" .url) -}}
+{{- end -}}
+{{- dict "generated" (now.Format "2006-01-02") "entries" $entries "milestones" $ms | jsonify -}}

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale | default "en" }}" data-base="{{ site.Home.RelPermalink }}" data-feed="{{ "log/index.json" | relURL }}" data-pagefind="{{ "pagefind/" | relURL }}">
+<head>
+  {{- partial "head.html" . }}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {{ partial "nav.html" . }}
+  <main id="main" tabindex="-1">
+    {{- block "main" . }}{{ end -}}
+  </main>
+  {{ partial "footer.html" . }}
+  {{ partial "search-modal.html" . }}
+  {{- $js := resources.Get "js/main.js" | js.Build (dict "minify" hugo.IsProduction "target" "es2019" "format" "iife") | fingerprint }}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+  {{- /* .Content has rendered by now, so the render hook has set the flag on diagram pages. */}}
+  {{- if .Store.Get "hasMermaid" }}{{ partial "mermaid.html" . }}{{ end }}
+</body>
+</html>

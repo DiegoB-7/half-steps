@@ -1,0 +1,21 @@
+{{- /* dict {page, goal: bool} */ -}}
+{{- $j := .page -}}
+{{- $s := partial "funcs/stats.html" (partial "funcs/journey-sections.html" $j) -}}
+{{- $cur := partial "funcs/current-chapter.html" $j -}}
+{{- $n := len $j.Sections -}}
+{{- $status := $j.Params.status | default "active" -}}
+<li class="journey-row journey-row--{{ $status }}">
+  <a href="{{ $j.RelPermalink }}">
+    <span>
+      <span class="journey-row__name">{{ $j.Title }}</span>
+      <span class="journey-row__sub">
+        {{- if eq $status "planned" -}}Planned · {{ $n }} chapters
+        {{- else if $cur.page -}}Ch. {{ $cur.n }} of {{ $n }} · {{ $cur.page.Title }}
+        {{- else -}}Complete · {{ $n }} chapters{{- end -}}
+      </span>
+      {{- if .goal }}{{ with $j.Params.goal }}<span class="journey-row__goal">{{ . }}</span>{{ end }}{{ end }}
+    </span>
+    {{ partial "progress.html" $s.pct }}
+    <span class="journey-row__count"><span class="visually-hidden">Sections done: </span>{{ $s.done }} / {{ $s.total }}</span>
+  </a>
+</li>

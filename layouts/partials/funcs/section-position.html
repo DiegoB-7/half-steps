@@ -1,0 +1,15 @@
+{{- /* Section page → dict {journey, chapter, chapterN, sectionN, prev, next} */ -}}
+{{- $j := partial "funcs/journey-of.html" . -}}
+{{- $ch := .Parent -}}
+{{- $chN := 0 -}}{{- $secN := 0 -}}
+{{- range $i, $c := $j.Sections.ByWeight -}}{{- if $c.Eq $ch -}}{{- $chN = add $i 1 -}}{{- end -}}{{- end -}}
+{{- range $i, $s := $ch.RegularPages.ByWeight -}}{{- if $s.Eq $ -}}{{- $secN = add $i 1 -}}{{- end -}}{{- end -}}
+{{- $all := partial "funcs/journey-sections.html" $j -}}
+{{- $prev := false -}}{{- $next := false -}}
+{{- range $i, $s := $all -}}
+  {{- if $s.Eq $ -}}
+    {{- if gt $i 0 -}}{{- $prev = index $all (sub $i 1) -}}{{- end -}}
+    {{- if lt (add $i 1) (len $all) -}}{{- $next = index $all (add $i 1) -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "journey" $j "chapter" $ch "chapterN" $chN "sectionN" $secN "prev" $prev "next" $next -}}

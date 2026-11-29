@@ -1,0 +1,56 @@
+{{ define "main" }}
+{{- $logs := partialCached "funcs/logs.html" site.Home -}}
+{{- $total := 0.0 }}{{ range $logs }}{{ $total = add $total (float .Params.hours) }}{{ end -}}
+{{- $journeyKeys := slice }}{{ range $logs }}{{ if not (in $journeyKeys .Params.journey) }}{{ $journeyKeys = $journeyKeys | append .Params.journey }}{{ end }}{{ end -}}
+{{- /* Group by ISO week (Monday start). JS relabels "This week" / "Last week" against today. */ -}}
+{{- $groups := newScratch -}}{{- $weeks := slice -}}
+{{- range $logs -}}
+  {{- $off := mod (add (int (printf "%d" .Date.Weekday)) 6) 7 -}}
+  {{- $ws := (.Date.AddDate 0 0 (mul -1 $off)).Format "2006-01-02" -}}
+  {{- if not (in $weeks $ws) }}{{ $weeks = $weeks | append $ws }}{{ end -}}
+  {{- $groups.Add $ws (slice .) -}}
+{{- end -}}
+{{- $newest := false }}{{ with $logs }}{{ $newest = index . 0 }}{{ end -}}
+<div class="container container--narrow" data-filter-root>
+  <header class="page-head">
+    <h1 class="page-title">Log</h1>
+    <p class="lede">{{ len $logs }} study sessions · {{ partial "funcs/hours.html" $total }} h in total.</p>
+  </header>
+  <div class="toolbar">
+    <div class="filter-group js-only" role="group" aria-label="Filter by journey" data-filter-key="journey">
+      <button type="button" class="chip" aria-pressed="true" data-value="">All</button>
+      {{- range (site.GetPage "/journeys").Sections.ByWeight }}{{ $k := partial "funcs/journey-key.html" . }}{{ if in $journeyKeys $k }}
+      <button type="button" class="chip" aria-pressed="false" data-value="{{ $k }}">{{ .Params.short | default .Title }}</button>{{ end }}{{ end }}
+    </div>
+    <p class="toolbar__end js-only"><strong data-week-hours>—</strong> h this week</p>
+  </div>
+  {{- range $weeks }}
+  <section class="week" data-filter-group aria-labelledby="week-{{ . }}">
+    <h2 class="week__title" id="week-{{ . }}" data-week-label="{{ . }}">Week of {{ partial "funcs/date.html" . }}</h2>
+    <ul class="rows">
+      {{- range $groups.Get . }}
+      {{- $jname := partial "funcs/journey-name.html" .Params.journey }}
+      {{- if and $newest (.Eq $newest) }}
+      <li class="log-card" data-filter-row data-journey="{{ .Params.journey }}">
+        <article>
+          <div class="log-card__head">
+            <h3 class="log-card__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+            <p class="log-card__meta"><time datetime="{{ .Date.Format "2006-01-02" }}" data-rel>{{ partial "funcs/date.html" .Date }}</time> · {{ $jname }} · {{ partial "funcs/hours.html" .Params.hours }} h</p>
+          </div>
+          <div class="prose">{{ .Content }}</div>
+          {{ with partial "funcs/section-for-log.html" . }}<a class="log-card__link" href="{{ .RelPermalink }}"><span aria-hidden="true">→ </span>Open section: {{ .Title }}</a>{{ end }}
+        </article>
+      </li>
+      {{- else }}
+      <li class="log-row" data-filter-row data-journey="{{ .Params.journey }}"><a href="{{ .RelPermalink }}"><time class="date" datetime="{{ .Date.Format "2006-01-02" }}" data-rel>{{ partial "funcs/date.html" .Date }}</time><span class="title">{{ .Title }}</span><span class="journey">{{ $jname }}</span><span class="hours">{{ partial "funcs/hours.html" .Params.hours }} h</span></a></li>
+      {{- end }}
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+  {{- if not $logs }}
+  <p class="empty">No study sessions yet. Add one with <code>hugo new content log/YYYY-MM-DD-topic.md</code>.</p>
+  {{- end }}
+  <p class="empty" data-filter-empty hidden>No sessions for this journey yet.</p>
+</div>
+{{ end }}

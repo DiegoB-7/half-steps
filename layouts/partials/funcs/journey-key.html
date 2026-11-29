@@ -1,0 +1,2 @@
+{{- /* Journey page → its key (folder name), e.g. "mlops". */ -}}
+{{- return index (split (partial "funcs/clean-path.html" .) "/") 0 -}}

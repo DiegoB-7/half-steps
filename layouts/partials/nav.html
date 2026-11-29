@@ -1,0 +1,28 @@
+{{- $links := slice
+  (dict "name" "Home" "page" site.Home "section" "")
+  (dict "name" "Journeys" "page" (site.GetPage "/journeys") "section" "journeys")
+  (dict "name" "Log" "page" (site.GetPage "/log") "section" "log")
+  (dict "name" "Resources" "page" (site.GetPage "/resources") "section" "resources")
+-}}
+<header class="site-header">
+  <div class="container container--wide nav">
+    <a class="brand" href="{{ site.Home.RelPermalink }}"><span class="brand__mark" lang="zh-Hans" aria-hidden="true">学</span><span>{{ site.Title }}</span></a>
+    <nav aria-label="Main">
+      <ul class="nav__links">
+        {{- range $links }}
+          {{- $name := .name }}
+          {{- $exact := and .page ($.Eq .page) }}
+          {{- $within := or $exact (and .section (eq $.Section .section)) }}
+          {{- with .page }}
+          <li><a href="{{ .RelPermalink }}"{{ if $within }} class="is-active"{{ end }}{{ if $exact }} aria-current="page"{{ else if $within }} aria-current="true"{{ end }}>{{ $name }}</a></li>
+          {{- end }}
+        {{- end }}
+      </ul>
+    </nav>
+    <button type="button" class="search-btn js-only" data-search-open aria-haspopup="dialog" aria-controls="search-dialog">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="search-btn__label-long">Search notes</span><span class="search-btn__label-short">Search</span>
+      <kbd data-shortcut aria-hidden="true">⌘K</kbd>
+    </button>
+  </div>
+</header>

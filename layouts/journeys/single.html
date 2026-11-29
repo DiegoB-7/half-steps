@@ -1,0 +1,82 @@
+{{ define "main" }}
+{{- $pos := partial "funcs/section-position.html" . -}}
+{{- $j := $pos.journey -}}
+{{- $status := .Params.status | default "planned" -}}
+{{- /* Render content first: the Mermaid hook sets page flags we check below. */ -}}
+{{- $content := .Content -}}
+{{- $sketch := .Resources.GetMatch "sketch.*" -}}
+{{- $studied := partial "funcs/logs-for.html" (dict "key" "section" "value" (partial "funcs/clean-path.html" .)) -}}
+{{- $editURL := printf "https://github.com/%s/%s/edit/%s/content/%s" site.Params.repoUser site.Params.repoName (site.Params.repoBranch | default "main") .File.Path -}}
+<div class="container container--wide">
+  <div class="book">
+    {{ partial "toc.html" (dict "journey" $j "current" .) }}
+    <article class="book__main">
+      <div data-pagefind-body>
+        <header class="page-head">
+          <p class="crumb">Chapter {{ $pos.chapterN }} · <a href="{{ $pos.chapter.RelPermalink }}">{{ $pos.chapter.Title }}</a> · Section {{ $pos.sectionN }}</p>
+          <h1 class="page-title" style="margin-top:10px">{{ .Title }}</h1>
+          <div class="section-meta">
+            <span class="pill">{{ partial "status-dot.html" $status }}<span aria-hidden="true">{{ humanize $status }}</span></span>
+            {{ with .Params.updated }}<span>Updated <time datetime="{{ time.AsTime . | time.Format "2006-01-02" }}" data-rel>{{ partial "funcs/date.html" . }}</time></span>{{ end }}
+            {{ with .Params.est_minutes }}<span>Est. {{ partial "funcs/duration.html" . }}</span>{{ end }}
+            {{ with .Params.notebook_page }}<span>Notebook p. {{ . }}</span>{{ end }}
+            {{ with .GetTerms "tags" }}<ul class="tags" aria-label="Tags">{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul>{{ end }}
+          </div>
+        </header>
+        <div class="prose wide-prose">
+          {{- if and $sketch (not (.Store.Get "hasMermaid")) }}
+          {{- $img := $sketch.Resize "1200x webp q78" }}
+          <figure class="figure"><div class="photo" style="padding:28px"><img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" loading="lazy" alt="Notebook sketch of {{ .Title }}"><figcaption>{{ with .Params.notebook_page }}Notebook p. {{ . }}{{ else }}Notebook sketch{{ end }}</figcaption></div></figure>
+          {{- end }}
+          {{ $content }}
+        </div>
+      </div>
+
+      <section class="stack-section" aria-labelledby="studied-h">
+        <div class="section-head">
+          <h2 id="studied-h" class="h2">Studied in</h2>
+          {{ if $studied.pages }}<span class="muted num" style="font-size:13px">{{ partial "funcs/hours.html" $studied.hours }} h total</span>{{ end }}
+        </div>
+        {{- with $studied.pages }}
+        <ul class="rows meta-list">
+          {{- range . }}
+          <li><a href="{{ .RelPermalink }}"><span class="title">{{ .Title }}</span><span class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}" data-rel>{{ partial "funcs/date.html" .Date }}</time> · {{ partial "funcs/hours.html" .Params.hours }} h</span></a></li>
+          {{- end }}
+        </ul>
+        {{- else }}
+        <p class="empty">No study sessions logged for this section yet.</p>
+        {{- end }}
+      </section>
+
+      {{- $ids := .Params.resources | default slice }}
+      <section class="stack-section" aria-labelledby="resources-h">
+        <div class="section-head"><h2 id="resources-h" class="h2">Resources</h2><a href="{{ (site.GetPage "/resources").RelPermalink }}">Library →</a></div>
+        {{- $found := slice }}{{ range hugo.Data.resources }}{{ if in $ids .id }}{{ $found = $found | append . }}{{ end }}{{ end }}
+        {{- with $found }}
+        <ul class="rows meta-list">
+          {{- range . }}
+          {{- if .url }}
+          <li><a href="{{ .url }}" rel="noopener" target="_blank"><span class="title">{{ .title }}<span class="visually-hidden"> (opens in a new tab)</span></span><span class="meta">{{ humanize .type }} · {{ humanize .status }} ↗</span></a></li>
+          {{- else }}
+          <li><div><span class="title">{{ .title }}</span><span class="meta">{{ humanize .type }} · {{ humanize .status }}{{ with .where }} · {{ . }}{{ end }}</span></div></li>
+          {{- end }}
+          {{- end }}
+        </ul>
+        {{- else }}
+        <p class="empty">No resources linked.</p>
+        {{- end }}
+      </section>
+
+      <div class="edit-bar">
+        <a class="btn" href="{{ $editURL }}" rel="noopener">{{ if in (slice "reviewed" "mastered") $status }}Edit on GitHub{{ else }}Mark as reviewed / Edit on GitHub{{ end }} <span aria-hidden="true">↗</span></a>
+        <span class="muted" style="font-size:13px">Set <code>status:</code> in the front matter.</span>
+      </div>
+
+      <nav class="pager" aria-label="Previous and next section">
+        <div>{{ with $pos.prev }}<a href="{{ .RelPermalink }}" rel="prev"><span class="label">← Previous</span><span class="title">{{ .Title }}</span></a>{{ end }}</div>
+        <div class="pager__next">{{ with $pos.next }}<a href="{{ .RelPermalink }}" rel="next"><span class="label">Next →</span><span class="title">{{ .Title }}</span></a>{{ end }}</div>
+      </nav>
+    </article>
+  </div>
+</div>
+{{ end }}

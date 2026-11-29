@@ -1,0 +1,11 @@
+{{- /* dict {items, id} — read-only milestone checklist */ -}}
+<ul class="milestones" aria-label="Milestones">
+  {{- range $k, $m := .items }}
+  {{- $mid := printf "ms-%s-%d" $.id $k }}
+  <li{{ if $m.done }} class="is-done"{{ end }}>
+    <input type="checkbox" id="{{ $mid }}" disabled{{ if $m.done }} checked{{ end }}>
+    <label for="{{ $mid }}">{{ $m.text }}</label>
+    {{- with $m.due }}<span class="due">{{ if not $m.done }}<time datetime="{{ time.AsTime . | time.Format "2006-01-02" }}" data-days-until="{{ time.AsTime . | time.Format "2006-01-02" }}">{{ partial "funcs/date.html" . }}</time>{{ else }}{{ partial "funcs/date.html" . }}{{ end }}</span>{{ end }}
+  </li>
+  {{- end }}
+</ul>

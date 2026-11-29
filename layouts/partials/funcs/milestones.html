@@ -1,0 +1,23 @@
+{{- /* All open milestones with a due date, soonest first. Use with partialCached. */ -}}
+{{- $out := slice -}}
+{{- with site.GetPage "/journeys" -}}
+  {{- range .Sections.ByWeight -}}
+    {{- $j := . -}}
+    {{- $key := partial "funcs/journey-key.html" $j -}}
+    {{- range $ci, $c := .Sections.ByWeight -}}
+      {{- range $c.Params.milestones -}}
+        {{- if and (not .done) .due -}}
+          {{- $out = $out | append (dict
+              "text" .text
+              "due" (time.AsTime .due | time.Format "2006-01-02")
+              "journey" $key
+              "journeyTitle" ($j.Params.short | default $j.Title)
+              "chapter" $c.Title
+              "chapterN" (add $ci 1)
+              "url" $c.RelPermalink) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return sort $out "due" -}}

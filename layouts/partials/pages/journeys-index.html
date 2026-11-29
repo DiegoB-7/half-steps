@@ -1,0 +1,12 @@
+{{- $journeys := .Sections.ByWeight -}}
+{{- $active := len (where $journeys "Params.status" "active") -}}
+{{- $planned := len (where $journeys "Params.status" "planned") -}}
+<div class="container">
+  <header class="page-head">
+    <h1 class="page-title">Journeys</h1>
+    <p class="lede">{{ $active }} active · {{ $planned }} planned. Each journey is a book: chapters are phases, sections are topics redrawn from my notebook.</p>
+  </header>
+  <ul class="rows">
+    {{- range $journeys }}{{ partial "journey-row.html" (dict "page" . "goal" true) }}{{ end }}
+  </ul>
+</div>

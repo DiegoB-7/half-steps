@@ -1,0 +1,4 @@
+{{- /* Section pages → total estimated minutes (from `est_minutes`). */ -}}
+{{- $m := 0 -}}
+{{- range . -}}{{- $m = add $m (int (.Params.est_minutes | default 0)) -}}{{- end -}}
+{{- return $m -}}

@@ -1,0 +1,9 @@
+{{- /* Journey → dict {page, n}: the first chapter (by weight) with unfinished sections. page=false when all done. */ -}}
+{{- $cur := false -}}{{- $n := 0 -}}
+{{- range $i, $c := .Sections.ByWeight -}}
+  {{- if not $cur -}}
+    {{- $s := partial "funcs/stats.html" $c.RegularPages -}}
+    {{- if lt $s.done $s.total -}}{{- $cur = $c -}}{{- $n = add $i 1 -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "page" $cur "n" $n -}}

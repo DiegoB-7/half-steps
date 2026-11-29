@@ -1,0 +1,11 @@
+{{- /* Page → its path inside /journeys without number prefixes, e.g. "mlops/model-serving/kserve".
+       This is the value log entries use in `section:`. */ -}}
+{{- $parts := slice -}}
+{{- with .File -}}
+  {{- range $i, $p := split (strings.Trim .Dir "/") "/" -}}
+    {{- if and $p (or (gt $i 0) (ne $p "journeys")) -}}
+      {{- $parts = $parts | append (replaceRE `^\d+-` "" $p) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return delimit $parts "/" -}}

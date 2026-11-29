@@ -1,0 +1,31 @@
+{{- /* dict {journey, current} — book table of contents */ -}}
+{{- $j := .journey -}}{{- $cur := .current -}}
+{{- $curCh := (partial "funcs/current-chapter.html" $j).page -}}
+<nav class="toc" aria-label="Table of contents">
+  {{- if $cur.Eq $j }}
+  <a class="toc__back" href="{{ (site.GetPage "/journeys").RelPermalink }}">← All journeys</a>
+  {{- else }}
+  <a class="toc__back" href="{{ $j.RelPermalink }}">← {{ $j.Title }}</a>
+  {{- end }}
+  <details open data-toc>
+    <summary class="toc__toggle">Contents</summary>
+    <ol>
+      {{- range $i, $c := $j.Sections.ByWeight }}
+      {{- $isCur := and $curCh ($c.Eq $curCh) (ne $j.Params.status "planned") }}
+      <li class="toc__chapter">
+        <a href="{{ $c.RelPermalink }}"{{ if $isCur }} class="is-current-chapter"{{ end }}{{ if $c.Eq $cur }} aria-current="page"{{ end }}><span class="n">{{ add $i 1 }}</span><span>{{ $c.Title }}</span></a>
+        <ol class="toc__sections">
+          {{- range $c.RegularPages.ByWeight }}
+          <li><a href="{{ .RelPermalink }}"{{ if .Eq $cur }} aria-current="page"{{ end }}>{{ partial "status-dot.html" .Params.status }}<span>{{ .Title }}</span></a></li>
+          {{- end }}
+        </ol>
+      </li>
+      {{- end }}
+    </ol>
+    <ul class="legend" aria-label="Status legend">
+      <li><span class="dot dot--reviewed" aria-hidden="true"></span>Reviewed</li>
+      <li><span class="dot dot--draft" aria-hidden="true"></span>Draft</li>
+      <li><span class="dot dot--planned" aria-hidden="true"></span>Planned</li>
+    </ul>
+  </details>
+</nav>

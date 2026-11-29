@@ -1,0 +1,24 @@
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@{{ site.Params.mermaidVersion }}/dist/mermaid.esm.min.mjs";
+  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: dark ? "dark" : "neutral",
+    fontFamily: "Inter, 'Noto Sans SC', system-ui, sans-serif",
+    securityLevel: "strict"
+  });
+  try {
+    await mermaid.run({ querySelector: "pre.mermaid" });
+    // On narrow screens, keep wide diagrams legible: render at up to 640px and let the panel scroll sideways.
+    if (window.matchMedia("(max-width: 640px)").matches) {
+      document.querySelectorAll("pre.mermaid svg").forEach((svg) => {
+        const natural = parseFloat(svg.style.maxWidth) || 0;
+        if (natural > svg.getBoundingClientRect().width * 1.3) svg.style.minWidth = Math.min(natural, 640) + "px";
+      });
+    }
+    document.documentElement.dataset.mermaid = "done";
+  } catch (err) {
+    document.documentElement.dataset.mermaid = "error";
+    console.error("Mermaid:", err);
+  }
+</script>

@@ -1,0 +1,6 @@
+{{- /* Log entry → the section page it points to, or false. */ -}}
+{{- $p := false -}}
+{{- with .Params.section -}}
+  {{- with index (partialCached "funcs/section-map.html" site.Home) (strings.Trim . "/") -}}{{- $p = . -}}{{- end -}}
+{{- end -}}
+{{- return $p -}}

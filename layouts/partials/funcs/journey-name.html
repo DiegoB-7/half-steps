@@ -1,0 +1,4 @@
+{{- /* journey key → short display name */ -}}
+{{- $name := . -}}
+{{- with site.GetPage (printf "/journeys/%s" .) -}}{{- $name = .Params.short | default .Title -}}{{- end -}}
+{{- return $name -}}

@@ -1,0 +1,51 @@
+{{- $j := . -}}
+{{- $secs := partial "funcs/journey-sections.html" $j -}}
+{{- $s := partial "funcs/stats.html" $secs -}}
+{{- $est := partial "funcs/est.html" $secs -}}
+{{- $hours := (partial "funcs/logs-for.html" (dict "key" "journey" "value" (partial "funcs/journey-key.html" $j))).hours -}}
+{{- $cur := (partial "funcs/current-chapter.html" $j).page -}}
+{{- $planned := eq $j.Params.status "planned" -}}
+<div class="container container--wide">
+  <div class="book">
+    {{ partial "toc.html" (dict "journey" $j "current" $j) }}
+    <div class="book__main">
+      <header class="page-head" data-pagefind-body>
+        <p class="label">Journey{{ with $j.Params.status }} · {{ humanize . }}{{ end }}</p>
+        <h1 class="page-title">{{ $j.Title }}</h1>
+        {{ with $j.Params.goal }}<p class="lede">{{ . }}</p>{{ end }}
+        <dl class="facts">
+          <div><dt>Sections done</dt><dd>{{ $s.done }} / {{ $s.total }}</dd></div>
+          {{ if gt $est 0 }}<div><dt>Estimated</dt><dd>{{ partial "funcs/duration.html" $est }}</dd></div>{{ end }}
+          <div><dt>Hours studied</dt><dd>{{ partial "funcs/hours.html" $hours }} h</dd></div>
+          {{ with $j.Params.started }}<div><dt>Started</dt><dd><time datetime="{{ time.AsTime . | time.Format "2006-01-02" }}">{{ time.AsTime . | time.Format "Jan 2, 2006" }}</time></dd></div>{{ end }}
+          {{ with $j.Params.target }}<div><dt>Target</dt><dd><time datetime="{{ time.AsTime . | time.Format "2006-01-02" }}">{{ time.AsTime . | time.Format "Jan 2, 2006" }}</time></dd></div>{{ end }}
+        </dl>
+      </header>
+      {{ with $j.Content }}<div class="prose">{{ . }}</div>{{ end }}
+      <section class="stack-section" aria-labelledby="chapters-h">
+        <div class="section-head"><h2 id="chapters-h" class="h2">Chapters</h2></div>
+        <ol class="rows">
+          {{- range $i, $c := $j.Sections.ByWeight }}
+          {{- $cs := partial "funcs/stats.html" $c.RegularPages }}
+          {{- $isCur := and $cur ($c.Eq $cur) (not $planned) }}
+          <li class="chapter-row{{ if $isCur }} chapter-row--current{{ end }}" id="chapter-{{ add $i 1 }}">
+            <div class="chapter-row__grid">
+              <span class="chapter-row__n">{{ add $i 1 }}</span>
+              <span>
+                <span class="chapter-row__title"><a href="{{ $c.RelPermalink }}">{{ $c.Title }}</a>{{ if $isCur }}<span class="current-tag">current</span>{{ end }}</span>
+                {{- $ce := partial "funcs/est.html" $c.RegularPages }}
+                {{ if or $c.Params.summary (gt $ce 0) }}<span class="chapter-row__summary">{{ with $c.Params.summary }}{{ . }}{{ end }}{{ if and $c.Params.summary (gt $ce 0) }} · {{ end }}{{ if gt $ce 0 }}est. {{ partial "funcs/duration.html" $ce }}{{ end }}</span>{{ end }}
+              </span>
+              {{ partial "progress.html" $cs.pct }}
+              <span class="chapter-row__count"><span class="visually-hidden">Sections done: </span>{{ $cs.done }} / {{ $cs.total }}</span>
+            </div>
+            {{- if and $isCur $c.Params.milestones }}
+            {{ partial "milestones.html" (dict "items" $c.Params.milestones "id" (printf "c%d" $i)) }}
+            {{- end }}
+          </li>
+          {{- end }}
+        </ol>
+      </section>
+    </div>
+  </div>
+</div>

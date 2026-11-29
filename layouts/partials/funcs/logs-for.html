@@ -1,0 +1,5 @@
+{{- /* dict {key: "journey"|"section", value} → log entries (newest first) and total hours. */ -}}
+{{- $logs := where (partialCached "funcs/logs.html" site.Home) (printf "Params.%s" .key) .value -}}
+{{- $h := 0.0 -}}
+{{- range $logs -}}{{- $h = add $h (float (.Params.hours | default 0)) -}}{{- end -}}
+{{- return dict "pages" $logs "hours" $h -}}

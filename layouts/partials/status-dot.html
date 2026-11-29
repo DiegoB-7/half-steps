@@ -1,0 +1,4 @@
+{{- /* status string → 7px dot with a text alternative */ -}}
+{{- $st := . | default "planned" -}}
+<span class="dot dot--{{ $st }}" aria-hidden="true"></span><span class="visually-hidden">({{ humanize $st }})</span>
+{{- /**/ -}}

@@ -1,0 +1,7 @@
+{{- /* Map of clean path → section page, used to resolve a log entry's `section:`. Use with partialCached. */ -}}
+{{- $s := newScratch -}}
+{{- $s.Set "m" dict -}}
+{{- range partialCached "funcs/sections.html" . -}}
+  {{- $s.SetInMap "m" (partial "funcs/clean-path.html" .) . -}}
+{{- end -}}
+{{- return $s.Get "m" -}}

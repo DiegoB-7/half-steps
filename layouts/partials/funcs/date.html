@@ -1,0 +1,4 @@
+{{- /* date → "Nov 28" (or "Feb 26, 2027" outside the build year). */ -}}
+{{- $t := time.AsTime . -}}
+{{- if eq $t.Year now.Year -}}{{- return $t.Format "Jan 2" -}}{{- end -}}
+{{- return $t.Format "Jan 2, 2006" -}}

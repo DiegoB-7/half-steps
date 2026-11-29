@@ -1,0 +1,43 @@
+{{ define "main" }}
+{{- $res := hugo.Data.resources | default slice -}}
+{{- $statuses := slice "in-progress" "queued" "finished" "reference" -}}
+{{- $jkeys := slice }}{{ range $res }}{{ range .journeys }}{{ if not (in $jkeys .) }}{{ $jkeys = $jkeys | append . }}{{ end }}{{ end }}{{ end -}}
+<div class="container" data-filter-root>
+  <header class="page-head">
+    <h1 class="page-title">Resources</h1>
+    <ul class="counts" aria-label="Resource counts" style="list-style:none">
+      {{- range first 3 $statuses }}<li><strong>{{ len (where $res "status" .) }}</strong>{{ lower (humanize .) }}</li>{{ end }}
+    </ul>
+  </header>
+  <div class="toolbar">
+    <div class="filter-group js-only" role="group" aria-label="Filter by journey" data-filter-key="journeys">
+      <button type="button" class="chip" aria-pressed="true" data-value="">All journeys</button>
+      {{- range (site.GetPage "/journeys").Sections.ByWeight }}{{ $k := partial "funcs/journey-key.html" . }}{{ if in $jkeys $k }}
+      <button type="button" class="chip" aria-pressed="false" data-value="{{ $k }}">{{ .Params.short | default .Title }}</button>{{ end }}{{ end }}
+    </div>
+    <div class="filter-group js-only" role="group" aria-label="Filter by status" data-filter-key="status">
+      <button type="button" class="chip" aria-pressed="true" data-value="">Any status</button>
+      {{- range $statuses }}<button type="button" class="chip" aria-pressed="false" data-value="{{ . }}">{{ humanize . }}</button>{{ end }}
+    </div>
+    <label class="js-only toolbar__end"><span class="visually-hidden">Filter resources by text</span><input class="text-filter" type="search" placeholder="Filter by title…" data-filter-text></label>
+  </div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Resources table (scrolls horizontally)">
+    <table class="data">
+      <thead><tr><th scope="col">Title</th><th scope="col">Journey</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Where I am</th><th scope="col"><span class="visually-hidden">Link</span></th></tr></thead>
+      <tbody>
+        {{- range $r := $res }}
+        <tr data-filter-row data-journeys="{{ delimit .journeys " " }}" data-status="{{ .status }}">
+          <td class="title">{{ .title }}</td>
+          <td class="muted">{{ $names := slice }}{{ range .journeys }}{{ $names = $names | append (partial "funcs/journey-name.html" .) }}{{ end }}{{ delimit $names ", " }}</td>
+          <td>{{ humanize .type }}</td>
+          <td><span class="status"><span class="dot dot--{{ .status }}" aria-hidden="true"></span>{{ humanize .status }}</span></td>
+          <td class="muted">{{ .where | default "—" }}</td>
+          <td>{{ with .url }}<a class="ext" href="{{ . }}" rel="noopener" target="_blank">Open<span class="visually-hidden"> {{ $r.title }} (opens in a new tab)</span> ↗</a>{{ end }}</td>
+        </tr>
+        {{- end }}
+      </tbody>
+    </table>
+  </div>
+  <p class="empty" data-filter-empty hidden>No resources match these filters.</p>
+</div>
+{{ end }}

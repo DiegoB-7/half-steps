@@ -1,0 +1,33 @@
+{{- /* ```mermaid fences → tabbed figure: Diagram · Mermaid source · Notebook photo (first diagram only, if sketch.* exists).
+       Sets a page flag so baseof loads Mermaid JS only on pages that need it. */ -}}
+{{- $p := .Page -}}
+{{- $p.Store.Set "hasMermaid" true -}}
+{{- if not ($p.Store.Get "firstMermaid") -}}{{- $p.Store.Set "firstMermaid" (printf "o%d" .Ordinal) -}}{{- end -}}
+{{- $id := printf "fig-%d" .Ordinal -}}
+{{- $sketch := false -}}
+{{- if eq ($p.Store.Get "firstMermaid") (printf "o%d" .Ordinal) -}}
+  {{- with $p.Resources.GetMatch "sketch.*" -}}{{- $sketch = . -}}{{- end -}}
+{{- end -}}
+<figure class="figure" aria-label="Diagram: {{ $p.Title }}">
+  <div role="tablist" aria-label="Diagram views">
+    <button type="button" role="tab" id="{{ $id }}-tab-diagram" aria-controls="{{ $id }}-diagram" aria-selected="true">Diagram</button>
+    <button type="button" role="tab" id="{{ $id }}-tab-source" aria-controls="{{ $id }}-source" aria-selected="false" tabindex="-1">Mermaid</button>
+    {{- if $sketch }}
+    <button type="button" role="tab" id="{{ $id }}-tab-photo" aria-controls="{{ $id }}-photo" aria-selected="false" tabindex="-1">Notebook photo</button>
+    {{- end }}
+  </div>
+  <div role="tabpanel" id="{{ $id }}-diagram" aria-labelledby="{{ $id }}-tab-diagram" tabindex="0">
+    <pre class="mermaid">{{ .Inner }}</pre>
+  </div>
+  <div role="tabpanel" id="{{ $id }}-source" aria-labelledby="{{ $id }}-tab-source" tabindex="0" data-pagefind-ignore>
+    <pre class="source"><code class="language-mermaid">{{ .Inner }}</code></pre>
+  </div>
+  {{- with $sketch }}
+  {{- $img := . }}{{ if in (slice "jpg" "jpeg" "png" "webp" "gif") (strings.TrimPrefix "." (path.Ext .Name)) }}{{ $img = .Resize "1200x webp q78" }}{{ end }}
+  <div role="tabpanel" id="{{ $id }}-photo" aria-labelledby="{{ $id }}-tab-photo" tabindex="0" class="photo">
+    <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" loading="lazy" decoding="async" alt="Notebook sketch of {{ $p.Title }}{{ with $p.Params.notebook_page }} (notebook page {{ . }}){{ end }}">
+    <figcaption>{{ with $p.Params.notebook_page }}Notebook p. {{ . }}{{ else }}Notebook sketch{{ end }}</figcaption>
+  </div>
+  {{- end }}
+</figure>
+{{- /**/ -}}

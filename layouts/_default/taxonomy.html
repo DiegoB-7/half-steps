@@ -1,0 +1,13 @@
+{{ define "main" }}
+<div class="container">
+  <header class="page-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+    <p class="lede">Topics that connect sections across journeys.</p>
+  </header>
+  <ul class="tag-cloud">
+    {{- range .Data.Terms.ByCount }}
+    <li><a href="{{ .Page.RelPermalink }}">#{{ .Page.LinkTitle }} <span class="n">{{ .Count }}</span></a></li>
+    {{- end }}
+  </ul>
+</div>
+{{ end }}

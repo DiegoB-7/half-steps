@@ -1,0 +1,8 @@
+{{- /* Any page under a journey → the journey (book) page, or false. */ -}}
+{{- $j := false -}}
+{{- if eq .Section "journeys" -}}
+  {{- with index (split (partial "funcs/clean-path.html" .) "/") 0 -}}
+    {{- $j = site.GetPage (printf "/journeys/%s" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $j -}}

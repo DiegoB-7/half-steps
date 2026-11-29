@@ -1,0 +1,11 @@
+{{- /* Slice of section pages → dict {done, total, written, drafts, pct}. done = reviewed + mastered. */ -}}
+{{- $done := 0 -}}{{- $written := 0 -}}{{- $drafts := 0 -}}
+{{- range . -}}
+  {{- $st := .Params.status | default "planned" -}}
+  {{- if in (slice "reviewed" "mastered") $st -}}{{- $done = add $done 1 -}}{{- end -}}
+  {{- if ne $st "planned" -}}{{- $written = add $written 1 -}}{{- end -}}
+  {{- if eq $st "draft" -}}{{- $drafts = add $drafts 1 -}}{{- end -}}
+{{- end -}}
+{{- $total := len . -}}
+{{- $pct := 0 -}}{{- if gt $total 0 -}}{{- $pct = math.Round (div (mul 100.0 $done) $total) -}}{{- end -}}
+{{- return dict "done" $done "total" $total "written" $written "drafts" $drafts "pct" $pct -}}

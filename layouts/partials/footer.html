@@ -1,0 +1,6 @@
+<footer class="site-footer">
+  <div class="container container--wide">
+    <span>{{ site.Title }} · built {{ now.Format "Jan 2, 2006" }}</span>
+    <span><a href="{{ (site.GetPage "/tags").RelPermalink }}">Tags</a> · <a href="https://github.com/{{ site.Params.repoUser }}/{{ site.Params.repoName }}" rel="noopener">Source on GitHub</a></span>
+  </div>
+</footer>

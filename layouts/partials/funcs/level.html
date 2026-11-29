@@ -1,0 +1,11 @@
+{{- /* Page under /journeys → "root" | "journey" | "chapter" | "section" */ -}}
+{{- $lvl := "other" -}}
+{{- if eq .Section "journeys" -}}
+  {{- $cp := partial "funcs/clean-path.html" . -}}
+  {{- if .IsPage -}}{{- $lvl = "section" -}}
+  {{- else if eq $cp "" -}}{{- $lvl = "root" -}}
+  {{- else if eq (len (split $cp "/")) 1 -}}{{- $lvl = "journey" -}}
+  {{- else -}}{{- $lvl = "chapter" -}}
+  {{- end -}}
+{{- end -}}
+{{- return $lvl -}}

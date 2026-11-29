@@ -1,0 +1,39 @@
+{{- $c := . -}}
+{{- $j := partial "funcs/journey-of.html" $c -}}
+{{- $n := 0 -}}{{- range $i, $x := $j.Sections.ByWeight -}}{{- if $x.Eq $c -}}{{- $n = add $i 1 -}}{{- end -}}{{- end -}}
+{{- $s := partial "funcs/stats.html" $c.RegularPages -}}
+{{- $cur := (partial "funcs/current-chapter.html" $j).page -}}
+{{- $isCur := and $cur ($c.Eq $cur) (ne $j.Params.status "planned") -}}
+<div class="container container--wide">
+  <div class="book">
+    {{ partial "toc.html" (dict "journey" $j "current" $c) }}
+    <div class="book__main">
+      <header class="page-head">
+        <p class="label"><a href="{{ $j.RelPermalink }}">{{ $j.Title }}</a> · Chapter {{ $n }}{{ if $isCur }} · <span class="accent">current</span>{{ end }}</p>
+        <h1 class="page-title">{{ $c.Title }}</h1>
+        {{ with $c.Params.summary }}<p class="lede">{{ . }}</p>{{ end }}
+        <dl class="facts">
+          <div><dt>Sections done</dt><dd>{{ $s.done }} / {{ $s.total }}</dd></div>
+          <div><dt>Drafts</dt><dd>{{ $s.drafts }}</dd></div>
+          {{- $ce := partial "funcs/est.html" $c.RegularPages }}{{ if gt $ce 0 }}
+          <div><dt>Estimated</dt><dd>{{ partial "funcs/duration.html" $ce }}</dd></div>{{ end }}
+        </dl>
+      </header>
+      {{ with $c.Content }}<div class="prose">{{ . }}</div>{{ end }}
+      <section class="stack-section" aria-labelledby="sections-h">
+        <div class="section-head"><h2 id="sections-h" class="h2">Sections</h2></div>
+        <ol class="rows meta-list">
+          {{- range $i, $p := $c.RegularPages.ByWeight }}
+          <li><a href="{{ $p.RelPermalink }}"><span class="title">{{ partial "status-dot.html" $p.Params.status }}&nbsp; {{ add $i 1 }}. {{ $p.Title }}</span><span class="meta">{{ with $p.Params.est_minutes }}{{ partial "funcs/duration.html" . }} · {{ end }}{{ humanize ($p.Params.status | default "planned") }}</span></a></li>
+          {{- end }}
+        </ol>
+      </section>
+      {{- with $c.Params.milestones }}
+      <section class="stack-section" aria-labelledby="milestones-h">
+        <div class="section-head"><h2 id="milestones-h" class="h2">Milestones</h2></div>
+        {{ partial "milestones.html" (dict "items" . "id" "chapter") }}
+      </section>
+      {{- end }}
+    </div>
+  </div>
+</div>

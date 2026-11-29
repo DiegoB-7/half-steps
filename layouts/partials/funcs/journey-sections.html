@@ -1,0 +1,6 @@
+{{- /* Journey → all its sections in book order (chapters by weight, then sections by weight). */ -}}
+{{- $out := slice -}}
+{{- range .Sections.ByWeight -}}
+  {{- range .RegularPages.ByWeight -}}{{- $out = $out | append . -}}{{- end -}}
+{{- end -}}
+{{- return $out -}}

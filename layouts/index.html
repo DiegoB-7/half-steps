@@ -1,0 +1,79 @@
+{{ define "main" }}
+{{- $logs := partialCached "funcs/logs.html" site.Home -}}
+{{- $sections := partialCached "funcs/sections.html" site.Home -}}
+{{- $all := partial "funcs/stats.html" $sections -}}
+{{- $milestones := partialCached "funcs/milestones.html" site.Home -}}
+{{- $continue := false -}}{{- $continueLog := false -}}
+{{- range $logs -}}{{- if not $continue -}}{{- with partial "funcs/section-for-log.html" . -}}{{- $continue = . -}}{{- end -}}{{- if $continue -}}{{- $continueLog = . -}}{{- end -}}{{- end -}}{{- end -}}
+{{- $review := first 3 (where $sections "Params.status" "in" (slice "draft" "reviewed")).ByLastmod -}}
+<div class="container">
+  <section aria-labelledby="greeting">
+    <p class="label" data-today-label>{{ now.Format "Monday, January 2" }}</p>
+    <h1 id="greeting" class="page-title greeting" data-greeting>Your learning, at a glance.</h1>
+    <dl class="stats">
+      <div class="stat"><dt>Hours this week</dt><dd><span data-week-hours>—</span><small>since Monday</small></dd></div>
+      <div class="stat"><dt>Sections written</dt><dd>{{ $all.written }}<small>of {{ $all.total }} planned</small></dd></div>
+      <div class="stat"><dt>To review</dt><dd>{{ $all.drafts }}<small>{{ if eq $all.drafts 1 }}draft{{ else }}drafts{{ end }}</small></dd></div>
+      <div class="stat"><dt>Days to next milestone</dt><dd><span data-days-next>—</span><small data-next-text>{{ with index $milestones 0 }}{{ .text }} · {{ partial "funcs/date.html" .due }}{{ else }}No milestones{{ end }}</small></dd></div>
+    </dl>
+  </section>
+
+  <div class="split stack-section">
+    <section class="highlight continue" aria-labelledby="continue-h">
+      <h2 id="continue-h" class="label label--accent">Continue reading</h2>
+      {{- with $continue }}
+      {{- $pos := partial "funcs/section-position.html" . }}
+      <p class="continue__title">{{ .Title }}</p>
+      <p class="continue__meta">{{ $pos.journey.Title }} · Ch. {{ $pos.chapterN }} {{ $pos.chapter.Title }} · Section {{ $pos.sectionN }}</p>
+      <p class="continue__meta">Last studied <time datetime="{{ $continueLog.Date.Format "2006-01-02" }}" data-rel>{{ partial "funcs/date.html" $continueLog.Date }}</time> · {{ $continueLog.Title }}</p>
+      <a class="continue__cta" href="{{ .RelPermalink }}">Continue reading <span class="visually-hidden">{{ .Title }}</span><span aria-hidden="true">→</span></a>
+      {{- else }}
+      <p class="continue__meta">Log a study session with a <code>section:</code> and it will show up here.</p>
+      {{- end }}
+    </section>
+    <section aria-labelledby="review-h">
+      <div class="section-head"><h2 id="review-h" class="h2">Due to review</h2></div>
+      {{- with $review }}
+      <ul class="rows review-list">
+        {{- range . }}
+        {{- $j := partial "funcs/journey-of.html" . }}
+        <li><a href="{{ .RelPermalink }}">{{ partial "status-dot.html" .Params.status }}<span class="title">{{ .Title }}<span class="mini-row__sub">{{ $j.Params.short | default $j.Title }} · {{ humanize .Params.status }}</span></span><span class="meta">Updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}" data-rel>{{ partial "funcs/date.html" .Lastmod }}</time></span></a></li>
+        {{- end }}
+      </ul>
+      {{- else }}
+      <p class="empty">Nothing to review — nice.</p>
+      {{- end }}
+    </section>
+  </div>
+
+  <section class="stack-section" aria-labelledby="journeys-h">
+    <div class="section-head"><h2 id="journeys-h" class="h2">Journeys</h2><a href="{{ (site.GetPage "/journeys").RelPermalink }}">All journeys →</a></div>
+    <ul class="rows">
+      {{- range (site.GetPage "/journeys").Sections.ByWeight }}{{ partial "journey-row.html" (dict "page" . "goal" false) }}{{ end }}
+    </ul>
+  </section>
+
+  <div class="split split--even stack-section">
+    <section aria-labelledby="recent-h">
+      <div class="section-head"><h2 id="recent-h" class="h2">Recent sessions</h2><a href="{{ (site.GetPage "/log").RelPermalink }}">Full log →</a></div>
+      <ul class="rows">
+        {{- range first 5 $logs }}
+        <li><a class="mini-row" href="{{ .RelPermalink }}"><time class="meta" datetime="{{ .Date.Format "2006-01-02" }}" data-rel>{{ partial "funcs/date.html" .Date }}</time><span class="title">{{ .Title }}<span class="mini-row__sub">{{ partial "funcs/journey-name.html" .Params.journey }}</span></span><span class="meta">{{ partial "funcs/hours.html" .Params.hours }} h</span></a></li>
+        {{- end }}
+      </ul>
+    </section>
+    <section aria-labelledby="coming-h">
+      <div class="section-head"><h2 id="coming-h" class="h2">Coming up</h2></div>
+      {{- with first 3 $milestones }}
+      <ul class="rows">
+        {{- range . }}
+        <li><a class="mini-row" href="{{ .url }}"><time class="meta" datetime="{{ .due }}">{{ partial "funcs/date.html" .due }}</time><span class="title">{{ .text }}<span class="mini-row__sub">{{ .journeyTitle }} · Ch. {{ .chapterN }} {{ .chapter }}</span></span><span class="meta" data-days-until="{{ .due }}"></span></a></li>
+        {{- end }}
+      </ul>
+      {{- else }}
+      <p class="empty">No upcoming milestones.</p>
+      {{- end }}
+    </section>
+  </div>
+</div>
+{{ end }}

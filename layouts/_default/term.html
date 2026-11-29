@@ -1,0 +1,19 @@
+{{ define "main" }}
+<div class="container">
+  <header class="page-head">
+    <p class="label"><a href="{{ .Parent.RelPermalink }}">Tags</a></p>
+    <h1 class="page-title">#{{ .LinkTitle }}</h1>
+    <p class="lede">{{ len .Pages }} {{ if eq (len .Pages) 1 }}section{{ else }}sections{{ end }} across journeys.</p>
+  </header>
+  <ul class="rows meta-list">
+    {{- range .Pages.ByTitle }}
+    {{- if eq .Section "journeys" }}
+    {{- $pos := partial "funcs/section-position.html" . }}
+    <li><a href="{{ .RelPermalink }}"><span class="title">{{ partial "status-dot.html" .Params.status }}&nbsp; {{ .Title }}<span class="mini-row__sub">{{ $pos.journey.Params.short | default $pos.journey.Title }} · Ch. {{ $pos.chapterN }} {{ $pos.chapter.Title }}</span></span><span class="meta">{{ humanize (.Params.status | default "planned") }}</span></a></li>
+    {{- else }}
+    <li><a href="{{ .RelPermalink }}"><span class="title">{{ .Title }}</span><span class="meta">{{ .Section | humanize }}</span></a></li>
+    {{- end }}
+    {{- end }}
+  </ul>
+</div>
+{{ end }}

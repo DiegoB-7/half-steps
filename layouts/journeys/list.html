@@ -1,0 +1,6 @@
+{{ define "main" }}
+{{- $lvl := partial "funcs/level.html" . -}}
+{{- if eq $lvl "root" }}{{ partial "pages/journeys-index.html" . }}
+{{- else if eq $lvl "journey" }}{{ partial "pages/journey.html" . }}
+{{- else }}{{ partial "pages/chapter.html" . }}{{ end -}}
+{{ end }}
