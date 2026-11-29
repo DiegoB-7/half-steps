@@ -1,7 +1,7 @@
 ---
 title: "Terminology & the ML roadmap"
 weight: 2
-status: planned        # planned | draft | reviewed | mastered
+status: reviewed        # planned | draft | reviewed | mastered
 updated: 2026-11-29
 est_minutes: 90
 pages: "40–44"
