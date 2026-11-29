@@ -24,3 +24,19 @@
   status: reference
   where: ""
   url: https://github.com/PacktPublishing/Machine-Learning-Engineering-with-Python-Second-Edition
+
+- id: ml-pytorch-book
+  title: Machine Learning with PyTorch and Scikit-Learn (Raschka, Liu, Mirjalili)
+  type: book
+  journeys: [ml-pytorch-sklearn]
+  status: queued
+  where: "Ch. 1 / 19"
+  url: ""
+
+- id: ml-pytorch-code
+  title: Machine Learning with PyTorch and Scikit-Learn — companion code (GitHub)
+  type: docs
+  journeys: [ml-pytorch-sklearn]
+  status: reference
+  where: ""
+  url: https://github.com/rasbt/machine-learning-book
